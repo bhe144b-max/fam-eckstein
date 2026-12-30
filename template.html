@@ -4,30 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<style>body{margin:0}.album{width:100%;font:inherit;color:inherit;cursor:pointer}
-.album .info,.album .info>div,.album h2,.album .date{display:flex}
-.gallery{width:min(1040px,94vw);margin-left:50%;transform:translateX(-50%);grid-template-columns:repeat(2,1fr);grid-auto-flow:dense;gap:10px}
-@media(min-width:700px){.gallery{grid-template-columns:repeat(4,1fr)}}
-.gallery a{display:block;border-radius:14px;overflow:hidden;aspect-ratio:1}
-.gallery a:nth-child(7n+1){grid-area:span 2/span 2}
-.gallery img{height:100%;border-radius:0;transition:transform .5s}
-.gallery a:hover img{transform:scale(1.05)}
-#view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0c1222;color:#fff;overflow:hidden}
-#view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
-#glow{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(50px) brightness(.45);pointer-events:none}
-.top,.stage,.strip{position:relative;min-width:0;min-height:0}
-.top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
-.top b{font:500 1.3rem Fredoka,sans-serif}
-#view button{cursor:pointer;color:#fff;background:rgb(0 0 0/.45);border:1px solid #d2b57a;border-radius:99px;min-width:46px;height:46px;font-size:1.4rem}
-.stage{display:flex;align-items:center;justify-content:center;padding:0 8px;touch-action:pan-y pinch-zoom}
-#big{max-width:100%;max-height:100%;border:6px solid #fff;border-radius:6px;box-sizing:border-box;box-shadow:0 20px 70px #000a}
-.stage button{position:absolute;top:50%;translate:0 -50%}
-#prev{left:12px}#next{right:12px}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
-#view .strip button{flex:0 0 58px;height:58px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.55}
-#view .strip button[aria-current=true]{border-color:#d2b57a;opacity:1}
-.strip img{width:100%;height:100%;object-fit:cover}
-</style>
+<style>body{margin:0}</style>
 <title>Fam Eckstein</title>
 <meta name="claude:search" content="A simple family photo page. Visitors tap a photo to see it full screen on the page.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -96,6 +73,30 @@ main>h1,main>.intro{animation:none}
 @media (prefers-reduced-motion:reduce){#add,#add i{transition:none}}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:32px 0}
 .gallery img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.album{width:100%;font:inherit;color:inherit;cursor:pointer}
+.album .info,.album .info>div,.album h2,.album .date{display:flex}
+.gallery{width:min(1040px,94vw);margin-left:50%;transform:translateX(-50%);margin-top:40px;margin-bottom:40px;grid-template-columns:repeat(2,1fr);grid-auto-flow:dense;gap:16px}
+@media(min-width:700px){.gallery{grid-template-columns:repeat(4,1fr)}}
+.gallery a{display:block;border-radius:14px;overflow:hidden;aspect-ratio:1}
+.gallery a:nth-child(7n+1){grid-area:span 2/span 2}
+.gallery img{height:100%;border-radius:0;transition:transform .5s}
+.gallery a:hover img{transform:scale(1.05)}
+#view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0c1222;color:#fff;overflow:hidden}
+#view[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#glow{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);object-fit:cover;filter:blur(50px) brightness(.45);pointer-events:none}
+.top,.stage,.strip{position:relative;min-width:0;min-height:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+.top b{font:500 1.3rem Fredoka,sans-serif}
+#view button{cursor:pointer;color:#fff;background:rgb(0 0 0/.45);border:1px solid #d2b57a;border-radius:99px;min-width:46px;height:46px;font-size:1.4rem}
+.stage{display:flex;align-items:center;justify-content:center;padding:0 8px;touch-action:pan-y pinch-zoom}
+#big{max-width:100%;max-height:100%;border:6px solid #fff;border-radius:6px;box-sizing:border-box;box-shadow:0 20px 70px #000a}
+.stage button{position:absolute;top:50%;translate:0 -50%}
+#prev{left:12px}#next{right:12px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#view .strip button{flex:0 0 58px;height:58px;padding:0;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.55}
+#view .strip button[aria-current=true]{border-color:#d2b57a;opacity:1}
+.strip img{width:100%;height:100%;object-fit:cover}
+@media(min-width:700px){.gallery{gap:32px}}
 </style>
 </head>
 <body>
