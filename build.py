@@ -16,8 +16,6 @@ gallery = ''.join(
     f'<img src="{u}=w400-h400-c" alt="Family photo" loading="lazy" referrerpolicy="no-referrer"></a>'
     for u in photos)
 
-html = open('template.html', encoding='utf-8').read()
-html = html.replace('__ALBUM_LINK__', link.replace('"', '%22')).replace('__PHOTOS__', gallery)
 os.makedirs('public', exist_ok=True)
 
 password = os.environ.get('SITE_PASSWORD', '').strip()
@@ -38,9 +36,11 @@ def lock(page):
     return open('lock.html', encoding='utf-8').read().replace('__DATA__', data)
 
 
-contacts = open('contacts.html', encoding='utf-8').read()
-open('public/index.html', 'w', encoding='utf-8').write(lock(html))
-open('public/contacts.html', 'w', encoding='utf-8').write(lock(contacts))
+for source, target in [('template.html', 'index.html'), ('photos.html', 'photos.html'),
+                       ('contacts.html', 'contacts.html'), ('password.html', 'password.html')]:
+    page = open(source, encoding='utf-8').read()
+    page = page.replace('__ALBUM_LINK__', link.replace('"', '%22')).replace('__PHOTOS__', gallery)
+    open('public/' + target, 'w', encoding='utf-8').write(lock(page))
 if not password:
     print('::warning::No SITE_PASSWORD secret, so the site is NOT password protected.')
 shutil.copy('background.mp4', 'public/')
