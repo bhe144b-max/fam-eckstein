@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Fam Eckstein</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#10151f;color:#eceef2;font:18px/1.6 system-ui,sans-serif}
+form{box-sizing:border-box;width:min(360px,92vw);display:grid;gap:12px;text-align:center}
+input,button{box-sizing:border-box;width:100%;font:inherit;padding:12px;border-radius:8px;border:1px solid #d2b57a}
+input{background:#1a2130;color:#eceef2}
+button{background:#d2b57a;color:#171a22;font-weight:700;cursor:pointer}
+#msg{min-height:1.6em;margin:0}
+</style>
+</head>
+<body>
+<form id="f">
+  <h1>Fam Eckstein</h1>
+  <label for="pw">Family password</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <button>Enter</button>
+  <p id="msg" role="alert"></p>
+</form>
+<script>
+(function(){
+  var data='__DATA__',KEY='fam-eckstein-password';
+  function bytes(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+  async function open_(pw){
+    var raw=bytes(data);
+    var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+    var key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:raw.slice(0,16),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    var html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.slice(16,28)},key,raw.slice(28)));
+    try{sessionStorage.setItem(KEY,pw)}catch(e){}
+    document.open();document.write(html);document.close();
+  }
+  var f=document.getElementById('f'),m=document.getElementById('msg');
+  f.onsubmit=function(e){
+    e.preventDefault();m.textContent='Opening…';
+    open_(document.getElementById('pw').value.trim()).catch(function(){m.textContent='Wrong password. Please try again.'});
+  };
+  var saved=null;try{saved=sessionStorage.getItem(KEY)}catch(e){}
+  if(saved)open_(saved).catch(function(){});
+})();
+</script>
+</body>
+</html>

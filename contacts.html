@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Sibling contacts – Fam Eckstein</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500&family=Jost:wght@400;600&display=swap">
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--fg:#1b2433;--muted:#5b6575;--accent:#1f3354;--sky:#dfe4ec;--hill:#8a97ad;--sun:#b8975a}
+@media (prefers-color-scheme:dark){:root{--bg:#10151f;--card:#1a2130;--fg:#eceef2;--muted:#a5adbd;--accent:#d2b57a;--sky:#2a3447;--hill:#52617d;--sun:#d2b57a;color-scheme:dark}}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.6 Jost,system-ui,sans-serif}
+main{box-sizing:border-box;max-width:520px;margin:0 auto;padding:32px 16px}
+h1{font:500 2.4rem/1.2 Fredoka,system-ui,sans-serif;margin:16px 0}
+.back{color:var(--accent)}
+.box{background:var(--card);border:1px solid var(--sun);border-radius:14px;padding:16px}
+button{font:inherit;font-size:.95rem;cursor:pointer;color:var(--fg);background:none;border:1px solid var(--sun);border-radius:8px;padding:6px 14px}
+.note{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+#list{list-style:none;margin:0;padding:0}
+#list li{border-top:1px solid var(--sky);padding:12px 0;overflow-wrap:anywhere}
+#list a{color:var(--accent);display:block}
+.acts{display:flex;gap:8px;margin-top:8px}
+#form{display:grid;gap:10px;border-top:1px solid var(--sun);padding-top:14px;margin-top:8px}
+#form label{display:grid;gap:2px;font-size:.9rem;color:var(--muted)}
+#form input{box-sizing:border-box;width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--hill);background:var(--bg);color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">← Back to photos</a>
+<h1>Sibling contacts</h1>
+<div class="box">
+<p class="note">Saved only in this browser on this device. Nobody else can see them here.</p>
+  <ul id="list"></ul>
+  <form id="form" autocomplete="off">
+    <label>Name<input name="name" required></label>
+    <label>Phone<input name="phone" type="tel"></label>
+    <label>Email<input name="email" type="email"></label>
+    <label>Other details<input name="details"></label>
+    <div class="acts"><button type="submit" id="save">Add sibling</button><button type="button" id="cancel" hidden>Cancel</button></div>
+  </form>
+</div>
+</main>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},f=$('form'),KEY='fam-eckstein-contacts',editing=-1,items=[];
+  try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+  function store(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('This browser could not save the contacts. They will be lost when you close the page.')}}
+  function el(tag,text){var n=document.createElement(tag);if(text)n.textContent=text;return n}
+  function reset(){editing=-1;f.reset();$('save').textContent='Add sibling';$('cancel').hidden=true}
+  function button(label,fn){var b=el('button',label);b.type='button';b.onclick=fn;return b}
+  function draw(){
+    $('list').replaceChildren();
+    if(!items.length)$('list').append(el('li','No siblings added yet.'));
+    items.forEach(function(c,i){
+      var li=el('li'),acts=el('div');acts.className='acts';li.append(el('b',c.name));
+      if(c.phone){var p=el('a',c.phone);p.href='tel:'+c.phone.replace(/[^+0-9]/g,'');li.append(p)}
+      if(c.email){var m=el('a',c.email);m.href='mailto:'+encodeURIComponent(c.email).replace('%40','@');li.append(m)}
+      if(c.details)li.append(el('div',c.details));
+      acts.append(button('Edit',function(){
+        editing=i;['name','phone','email','details'].forEach(function(k){f.elements[k].value=c[k]||''});
+        $('save').textContent='Save changes';$('cancel').hidden=false;f.elements.name.focus();
+      }),button('Remove',function(){
+        if(!confirm('Remove '+c.name+'?'))return;items.splice(i,1);store();reset();draw();
+      }));
+      li.append(acts);$('list').append(li);
+    });
+  }
+  f.onsubmit=function(e){
+    e.preventDefault();var c={};
+    ['name','phone','email','details'].forEach(function(k){c[k]=f.elements[k].value.trim()});
+    if(!c.name)return;
+    if(editing<0)items.push(c);else items[editing]=c;
+    store();reset();draw();
+  };
+  $('cancel').onclick=reset;
+  draw();
+})();
+</script>
+</body>
+</html>

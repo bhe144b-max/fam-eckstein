@@ -101,20 +101,6 @@ main>h1,main>.intro{animation:none}
 @media(min-width:700px){.gallery{gap:32px}}
 .mine{display:flex;flex-direction:column;gap:12px;margin-top:20px}
 .mine .btn{box-sizing:border-box;width:100%;border:0;cursor:pointer;text-decoration:none;font:600 .95rem Jost,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:15px 24px}
-#contacts{box-sizing:border-box;width:min(480px,94vw);max-height:90vh;overflow:auto;padding:20px;border:1px solid var(--sun);border-radius:14px;background:var(--card);color:var(--fg)}
-#contacts::backdrop{background:rgb(10 18 35/.65)}
-#contacts .head{display:flex;justify-content:space-between;align-items:center}
-#contacts h2{font-size:1.6rem}
-#contacts button{font:inherit;font-size:.95rem;cursor:pointer;color:var(--fg);background:none;border:1px solid var(--sun);border-radius:8px;padding:6px 14px}
-#contacts .note{color:var(--muted);font-size:.9rem;margin:8px 0 12px}
-#list{list-style:none;margin:0;padding:0}
-#list li{border-top:1px solid var(--sky);padding:12px 0;overflow-wrap:anywhere}
-#list a{color:var(--accent);display:block}
-#list .acts{display:flex;gap:8px;margin-top:8px}
-#form{display:grid;gap:10px;border-top:1px solid var(--sun);padding-top:14px;margin-top:8px}
-#form label{display:grid;gap:2px;font-size:.9rem;color:var(--muted)}
-#form input{box-sizing:border-box;width:100%;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--hill);background:var(--bg);color:var(--fg)}
-#form .acts{display:flex;gap:8px}
 </style>
 </head>
 <body>
@@ -132,7 +118,7 @@ main>h1,main>.intro{animation:none}
   </button>
   <div class="mine">
     <a id="add" class="btn" href="__ALBUM_LINK__" target="_blank" rel="noopener noreferrer"><i aria-hidden="true">↑</i> Upload photos</a>
-    <button type="button" id="people" class="btn">Sibling contacts</button>
+    <a id="people" class="btn" href="contacts.html">Sibling contacts</a>
   </div>
   <section class="gallery">__PHOTOS__</section>
   <footer>This page is for family. Please don't pass the link on.</footer>
@@ -158,56 +144,6 @@ main>h1,main>.intro{animation:none}
     });
     el.replaceChildren(read, shown);
   });
-})();
-</script>
-
-<dialog id="contacts" aria-labelledby="contacts-title">
-  <div class="head"><h2 id="contacts-title">Sibling contacts</h2><button type="button" id="contacts-close" aria-label="Close">✕</button></div>
-  <p class="note">Saved only in this browser on this device. Nobody else can see them here.</p>
-  <ul id="list"></ul>
-  <form id="form" autocomplete="off">
-    <label>Name<input name="name" required></label>
-    <label>Phone<input name="phone" type="tel"></label>
-    <label>Email<input name="email" type="email"></label>
-    <label>Other details<input name="details"></label>
-    <div class="acts"><button type="submit" id="save">Add sibling</button><button type="button" id="cancel" hidden>Cancel</button></div>
-  </form>
-</dialog>
-<script>
-(function(){
-  var $=function(i){return document.getElementById(i)},d=$('contacts'),f=$('form'),KEY='fam-eckstein-contacts',editing=-1,items=[];
-  try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
-  function store(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert('This browser could not save the contacts. They will be lost when you close the page.')}}
-  function el(tag,text){var n=document.createElement(tag);if(text)n.textContent=text;return n}
-  function reset(){editing=-1;f.reset();$('save').textContent='Add sibling';$('cancel').hidden=true}
-  function button(label,fn){var b=el('button',label);b.type='button';b.onclick=fn;return b}
-  function draw(){
-    $('list').replaceChildren();
-    if(!items.length)$('list').append(el('li','No siblings added yet.'));
-    items.forEach(function(c,i){
-      var li=el('li'),acts=el('div');acts.className='acts';li.append(el('b',c.name));
-      if(c.phone){var p=el('a',c.phone);p.href='tel:'+c.phone.replace(/[^+0-9]/g,'');li.append(p)}
-      if(c.email){var m=el('a',c.email);m.href='mailto:'+encodeURIComponent(c.email).replace('%40','@');li.append(m)}
-      if(c.details)li.append(el('div',c.details));
-      acts.append(button('Edit',function(){
-        editing=i;['name','phone','email','details'].forEach(function(k){f.elements[k].value=c[k]||''});
-        $('save').textContent='Save changes';$('cancel').hidden=false;f.elements.name.focus();
-      }),button('Remove',function(){
-        if(!confirm('Remove '+c.name+'?'))return;items.splice(i,1);store();reset();draw();
-      }));
-      li.append(acts);$('list').append(li);
-    });
-  }
-  f.onsubmit=function(e){
-    e.preventDefault();var c={};
-    ['name','phone','email','details'].forEach(function(k){c[k]=f.elements[k].value.trim()});
-    if(!c.name)return;
-    if(editing<0)items.push(c);else items[editing]=c;
-    store();reset();draw();
-  };
-  $('cancel').onclick=reset;
-  $('people').onclick=function(){reset();draw();d.showModal()};
-  $('contacts-close').onclick=function(){d.close()};
 })();
 </script>
 

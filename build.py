@@ -1,4 +1,4 @@
-import os, re, shutil, sys, urllib.request
+import base64, os, re, shutil, sys, urllib.request
 
 link = os.environ.get('ALBUM_LINK', '').strip()
 if not link.startswith(('https://photos.app.goo.gl/', 'https://photos.google.com/')):
@@ -19,6 +19,29 @@ gallery = ''.join(
 html = open('template.html', encoding='utf-8').read()
 html = html.replace('__ALBUM_LINK__', link.replace('"', '%22')).replace('__PHOTOS__', gallery)
 os.makedirs('public', exist_ok=True)
-open('public/index.html', 'w', encoding='utf-8').write(html)
+
+password = os.environ.get('SITE_PASSWORD', '').strip()
+if password and len(password) < 8:
+    sys.exit('SITE_PASSWORD is too short. Use at least 8 characters.')
+
+
+def lock(page):
+    """Encrypt a page so it can only be read with the family password."""
+    if not password:
+        return page
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=600000).derive(password.encode())
+    data = base64.b64encode(salt + iv + AESGCM(key).encrypt(iv, page.encode(), None)).decode()
+    return open('lock.html', encoding='utf-8').read().replace('__DATA__', data)
+
+
+contacts = open('contacts.html', encoding='utf-8').read()
+open('public/index.html', 'w', encoding='utf-8').write(lock(html))
+open('public/contacts.html', 'w', encoding='utf-8').write(lock(contacts))
+if not password:
+    print('::warning::No SITE_PASSWORD secret, so the site is NOT password protected.')
 shutil.copy('background.mp4', 'public/')
 print(len(photos), 'photos')
